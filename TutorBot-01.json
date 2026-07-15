@@ -1,0 +1,1068 @@
+{
+  "name": "TutorBot-01",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "62c85162-c718-4c10-9ecb-2242022b5822",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2496,
+        16
+      ],
+      "webhookId": "2cf39524-2287-4f1b-a235-1ffbf12701ef",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const message = item.json.message;\n  const callbackQuery = item.json.callback_query;\n\n  let telegram_user = '';\n  let text = '';\n  let is_callback = false;\n\n  if (message) {\n    telegram_user = message.chat.id.toString();\n    text = message.text || '';\n  } else if (callbackQuery) {\n    telegram_user = callbackQuery.message.chat.id.toString();\n    text = callbackQuery.data || '';\n    is_callback = true;\n  }\n\n  output.push({\n    json: {\n      telegram_user,\n      text: text.trim(),\n      is_callback,\n      raw: item.json\n    }\n  });\n}\n\nreturn output;"
+      },
+      "id": "b9d82f13-a451-4ee7-911a-32c4de9bfddf",
+      "name": "Extract Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2288,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telegram_user",
+              "lookupValue": "={{$json.telegram_user}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5889bd5c-71bb-462f-a00c-61ced7a2beff",
+      "name": "Get Session",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -2128,
+        16
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.telegram_user }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "b9086cf2-6afb-49b7-98a9-1f4bcf2ffa07",
+      "name": "Session Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        16
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $('Extract Info').item.json.text }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1"
+            },
+            {
+              "value2": "2",
+              "output": 1
+            },
+            {
+              "value2": "3",
+              "output": 2
+            }
+          ]
+        },
+        "fallbackOutput": 3
+      },
+      "id": "b395ab9c-fc29-4ae4-a962-8111d62b2f56",
+      "name": "Menu Choices",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{$('Extract Info').item.json.telegram_user}}",
+            "pantalla_actual": "solicitar",
+            "paso_actual": "0"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "05537590-96d4-4a6a-aaed-f9bd9ba04510",
+      "name": "Set Solicitar State",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -672,
+        -736
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{$('Extract Info').item.json.telegram_user}}",
+            "pantalla_actual": "consultar"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bc0d569c-368e-4d1f-b2de-0b2b7fbae1b4",
+      "name": "Set Consultar State",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -672,
+        -512
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{$('Extract Info').item.json.telegram_user}}",
+            "pantalla_actual": "cancelar",
+            "paso_actual": "0"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f5e87c1f-19d8-4287-92d8-9f14790cd64f",
+      "name": "Set Cancelar State",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -672,
+        -304
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{$json.telegram_user}}",
+            "pantalla_actual": "menu",
+            "paso_actual": "0"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a98454f8-bc4d-4cd8-ad41-3924f777ee2b",
+      "name": "Create Session",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -1360,
+        464
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Extract Info').item.json.telegram_user }}",
+        "text": "¡Hola! Bienvenido a TutorBot 🎓\n\nAquí puedes gestionar tus tutorías de forma ágil y rápida.\n\nPor favor, selecciona una opción:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📅 Solicitar Tutoría",
+                    "additionalFields": {
+                      "callback_data": "1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔍 Consultar Tutorías",
+                    "additionalFields": {
+                      "callback_data": "2"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "❌ Cancelar Tutoría",
+                    "additionalFields": {
+                      "callback_data": "3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "586b5843-9d66-4f3c-b754-165ac15275ff",
+      "name": "Send Welcome & Menu",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        464
+      ],
+      "webhookId": "fdf1a88f-e759-451d-a28a-62f12d66fb7a",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Extract Info').item.json.telegram_user }}",
+        "text": "¡Hola! Bienvenido a TutorBot 🎓\n\nAquí puedes gestionar tus tutorías de forma ágil y rápida.\n\nPor favor, selecciona una opción:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📅 Solicitar Tutoría",
+                    "additionalFields": {
+                      "callback_data": "1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔍 Consultar Tutorías",
+                    "additionalFields": {
+                      "callback_data": "2"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "❌ Cancelar Tutoría",
+                    "additionalFields": {
+                      "callback_data": "3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "b02bdefa-eb1f-4f88-83d6-15801eb3a795",
+      "name": "Send Welcome & Menu1",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -64
+      ],
+      "webhookId": "fdf1a88f-e759-451d-a28a-62f12d66fb7a",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "35f81859-11ac-4912-a069-bb2bda290f1d",
+              "leftValue": "={{$('Extract Info').item.json.text}}",
+              "rightValue": "^[123]$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1472,
+        -80
+      ],
+      "id": "b6b8918a-3a65-401d-9e39-1fcfb791b911",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Extract Info').item.json.telegram_user }}",
+        "text": "¡Hola! Bienvenido a TutorBot 🎓\n\nAquí puedes gestionar tus tutorías de forma ágil y rápida.\n\nPor favor, selecciona una opción:",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📅 Solicitar Tutoría",
+                    "additionalFields": {
+                      "callback_data": "1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔍 Consultar Tutorías",
+                    "additionalFields": {
+                      "callback_data": "2"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "❌ Cancelar Tutoría",
+                    "additionalFields": {
+                      "callback_data": "3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "34f6e2a7-5909-41dd-a26c-b360779b96d7",
+      "name": "Send Welcome & Menu2",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        16
+      ],
+      "webhookId": "fdf1a88f-e759-451d-a28a-62f12d66fb7a",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "IoI3VmycaddZ3wP4",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/IoI3VmycaddZ3wP4",
+          "cachedResultName": "TutorBot - Solicitar Tutoría (WF02)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -448,
+        -736
+      ],
+      "id": "5e70255a-4ee5-4d0b-a56d-aed4bb54821d",
+      "name": "Call 'TutorBot - Solicitar Tutoría (WF02)'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "bHsHsOsbzvYWPemM",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/bHsHsOsbzvYWPemM",
+          "cachedResultName": "TutorBot - Consultar (WF03)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        -512
+      ],
+      "id": "87497d49-efce-44d3-9304-869d5b0734ca",
+      "name": "TutorBot - Consultar (WF03)"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "8nSofZ4ZJ8N2wigl",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/8nSofZ4ZJ8N2wigl",
+          "cachedResultName": "TutorBot - Cancelar Tutoría (WF04)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -448,
+        -304
+      ],
+      "id": "1091d7bd-ec94-4033-a409-ae875db50ceb",
+      "name": "TutorBot - Cancelar Tutoría (WF04)"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.pantalla_actual }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "solicitar"
+            },
+            {
+              "value2": "cancelar",
+              "output": 1
+            }
+          ]
+        },
+        "fallbackOutput": 2
+      },
+      "id": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
+      "name": "Switch Pantalla Activa",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -1696,
+        -336
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const session = $input.item.json;\nconst trigger = $('Extract Info').item.json;\nreturn [{ json: { ...session, text: trigger.text, is_callback: trigger.is_callback } }];"
+      },
+      "id": "d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f7a",
+      "name": "Merge Trigger Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2000,
+        16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Info": {
+      "main": [
+        [
+          {
+            "node": "Get Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Session": {
+      "main": [
+        [
+          {
+            "node": "Merge Trigger Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Exists?": {
+      "main": [
+        [
+          {
+            "node": "Switch Pantalla Activa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Menu Choices": {
+      "main": [
+        [
+          {
+            "node": "Set Solicitar State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Consultar State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Cancelar State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Welcome & Menu1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Solicitar State": {
+      "main": [
+        [
+          {
+            "node": "Call 'TutorBot - Solicitar Tutoría (WF02)'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Consultar State": {
+      "main": [
+        [
+          {
+            "node": "TutorBot - Consultar (WF03)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Cancelar State": {
+      "main": [
+        [
+          {
+            "node": "TutorBot - Cancelar Tutoría (WF04)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Session": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome & Menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome & Menu1": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Menu Choices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Welcome & Menu2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Pantalla Activa": {
+      "main": [
+        [
+          {
+            "node": "Call 'TutorBot - Solicitar Tutoría (WF02)'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TutorBot - Cancelar Tutoría (WF04)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Trigger Data": {
+      "main": [
+        [
+          {
+            "node": "Session Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "18ad50fc-23b3-46f6-884e-98851e047de4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "692085a690649de0acd05840264f78f20678c798b13fc9763f23923a477ce7a7"
+  },
+  "nodeGroups": [],
+  "id": "STxRwJqdVwanWUqY",
+  "tags": []
+}

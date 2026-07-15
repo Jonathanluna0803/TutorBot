@@ -1,0 +1,1116 @@
+{
+  "name": "TutorBot - Cancelar Tutoría (WF04)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3cdaae0d-3225-44ea-89e4-7d00baa4c5ea",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telegram_user",
+              "lookupValue": "={{$json.telegram_user}}"
+            }
+          ]
+        },
+        "options": {
+          "returnAllMatches": "returnFirstMatch"
+        }
+      },
+      "id": "3a00fb85-e96d-4d55-bb9e-dad56627b131",
+      "name": "Get Session",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -1008,
+        256
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.paso_actual }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "0"
+            },
+            {
+              "value2": "1",
+              "output": 1
+            }
+          ]
+        },
+        "fallbackOutput": 0
+      },
+      "id": "0f899fb9-67e8-4e21-b393-71af72778082",
+      "name": "Switch Paso Actual",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 231897773,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=231897773"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_estudiante",
+              "lookupValue": "={{ $('Get Session').item.json.telegram_user }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0fdd8288-80a3-4f82-bcde-d38440da5156",
+      "name": "Obtener Reservas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -608,
+        112
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst reservas = items.filter(item => item.json.id_tutoria && item.json.estado === 'RESERVADA');\n\nlet texto = '';\nif (reservas.length > 0) {\n  texto = 'Selecciona el numero de la tutoria que deseas cancelar:' + String.fromCharCode(10) + String.fromCharCode(10);\n  reservas.forEach((item, idx) => {\n    texto += (idx + 1) + '. ' + item.json.materia + ' - ' + item.json.fecha + ' ' + item.json.hora + String.fromCharCode(10);\n  });\n  texto += String.fromCharCode(10) + 'Escribe el numero, o escribe menu para volver al menu principal.';\n}\n\nconst dataList = reservas.map(item => ({\n  id_tutoria: item.json.id_tutoria,\n  id_estudiante: item.json.id_estudiante,\n  id_tutor: item.json.id_tutor,\n  materia: item.json.materia,\n  fecha: item.json.fecha,\n  hora: item.json.hora\n}));\n\nreturn [{\n  json: {\n    texto: texto,\n    id_list: JSON.stringify(dataList),\n    has_reservations: reservas.length > 0\n  }\n}];"
+      },
+      "id": "d8b32e6d-0b1f-4b66-b5ee-1feaea0500cd",
+      "name": "Preparar Teclado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.has_reservations }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "8acf88da-40fc-4093-8966-de1328869824",
+      "name": "Tiene Reservas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{ $('Get Session').item.json.telegram_user }}",
+            "pantalla_actual": "cancelar",
+            "paso_actual": "1",
+            "datos_parciales": "={{ $('Preparar Teclado').item.json.id_list }}"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "197a3975-d34d-41be-aee2-0de437d0f14a",
+      "name": "Update Session Esperando Seleccion",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get Session').item.json.telegram_user }}",
+        "text": "={{ $('Preparar Teclado').item.json.texto }}",
+        "additionalFields": {}
+      },
+      "id": "71ec6189-1745-4ee3-bb2b-083843017de2",
+      "name": "Send Msg Seleccion",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "webhookId": "e4cf9c2a-c4f8-421a-913a-71b046e01497",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get Session').item.json.telegram_user }}",
+        "text": "⚠️ No tienes tutorías programadas en este momento.",
+        "additionalFields": {}
+      },
+      "id": "5a316ce3-f415-46b8-b4ff-d34f7b1314a0",
+      "name": "Send Msg No Reservas",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ],
+      "webhookId": "19661924-8d1f-493b-9d14-4503c012ffbc",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{ $('Get Session').item.json.telegram_user }}",
+            "pantalla_actual": "menu",
+            "paso_actual": "",
+            "datos_parciales": ""
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d7a7cf72-2869-45cc-8f45-51d021300e0e",
+      "name": "Reset Session No Reservas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        208,
+        208
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.text.trim().toLowerCase() }}",
+              "value2": "menu"
+            }
+          ]
+        }
+      },
+      "id": "cbb86f69-e6c0-4452-8770-46be65e48d45",
+      "name": "Es Volver Menu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get Session').item.json.telegram_user }}",
+        "text": "Operación cancelada. Volviendo al menú principal...",
+        "additionalFields": {}
+      },
+      "id": "305a4b6b-1690-43f1-a5e9-ebc3d27d14bf",
+      "name": "Send Msg Cancelar Volver",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        352
+      ],
+      "webhookId": "03b1c488-4641-48a5-ba10-5b167919ebae",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{ $('Get Session').item.json.telegram_user }}",
+            "pantalla_actual": "menu",
+            "paso_actual": "",
+            "datos_parciales": ""
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ec900b69-1808-40f3-9ad0-f8d27c0b48e7",
+      "name": "Reset Session Volver",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -208,
+        352
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.item.json.text.trim();\nconst idListJson = $('Get Session').item.json.datos_parciales || '[]';\nlet dataList = [];\ntry { dataList = JSON.parse(idListJson); } catch (e) {}\nconst idx = parseInt(text, 10) - 1;\nif (isNaN(idx) || idx < 0 || idx >= dataList.length) {\n  return [{ json: { id_tutoria: '', valid: false } }];\n}\nconst reservation = dataList[idx];\nreturn [{ json: { ...reservation, valid: true } }];"
+      },
+      "id": "585dbfbe-9fe0-44dc-b5f8-30591e8b13f8",
+      "name": "Extract Reservation ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1038639601,
+          "mode": "list",
+          "cachedResultName": "DISPONIBILIDAD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=1038639601"
+        },
+        "options": {}
+      },
+      "id": "32d92c22-b08e-452a-ba4e-b611d6e303b7",
+      "name": "Leer Disponibilidad",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        0,
+        560
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const dispoRows = $input.all();\nconst reservation = $('Extract Reservation ID').item.json;\n\nconst d = new Date(reservation.fecha + 'T00:00:00');\nconst days = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];\nconst requestedDay = days[d.getDay()];\n\nlet matchedSlot = null;\ndispoRows.forEach(slot => {\n  if (slot.json.id_tutor === reservation.id_tutor && \n      slot.json.hora_inicio === reservation.hora && \n      slot.json.dia_semana === requestedDay) {\n    matchedSlot = slot.json;\n  }\n});\n\nif (matchedSlot) {\n  return [{\n    json: {\n      slot_found: true,\n      id_dispo: matchedSlot.id_dispo,\n      id_tutoria: reservation.id_tutoria,\n      materia: reservation.materia,\n      fecha: reservation.fecha,\n      hora: reservation.hora,\n      id_tutor: reservation.id_tutor\n    }\n  }];\n} else {\n  return [{\n    json: {\n      slot_found: false,\n      id_tutoria: reservation.id_tutoria,\n      materia: reservation.materia,\n      fecha: reservation.fecha,\n      hora: reservation.hora,\n      id_tutor: reservation.id_tutor\n    }\n  }];\n}"
+      },
+      "id": "8433c539-7ba5-4442-bfff-9a164d6c32a4",
+      "name": "Buscar Slot Tutor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        208,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1688130117,
+          "mode": "list",
+          "cachedResultName": "TUTORES",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=1688130117"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_tutor",
+              "lookupValue": "={{ $('Buscar Slot Tutor').item.json.id_tutor }}"
+            }
+          ]
+        },
+        "options": {
+          "returnAllMatches": "returnFirstMatch"
+        }
+      },
+      "id": "5f6c5f67-b6f8-4d7e-a9d7-4a65b24c2d34",
+      "name": "Obtener Nombre Tutor",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        400,
+        560
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1038639601,
+          "mode": "list",
+          "cachedResultName": "DISPONIBILIDAD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=1038639601"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_dispo": "={{ $('Buscar Slot Tutor').item.json.id_dispo }}",
+            "estado": "Libre"
+          },
+          "matchingColumns": [
+            "id_dispo"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b0ea630f-0ea8-481a-954d-c83bf1b31aed",
+      "name": "Liberar Tutor",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        608,
+        560
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 231897773,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=231897773"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_tutoria": "={{ $('Buscar Slot Tutor').item.json.id_tutoria }}",
+            "estado": "CANCELADA"
+          },
+          "matchingColumns": [
+            "id_tutoria"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "eaff1782-3b02-4ec5-8d04-74db00933d8b",
+      "name": "Cancelar Reserva",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        800,
+        560
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get Session').item.json.telegram_user }}",
+        "text": "=✅ Tu tutoría de *{{ $node[\"Buscar Slot Tutor\"].json[\"materia\"] }}* programada para el día *{{ $node[\"Buscar Slot Tutor\"].json[\"fecha\"] }}* a las *{{ $node[\"Buscar Slot Tutor\"].json[\"hora\"] }}* con el tutor *{{ $('Obtener Nombre Tutor').item.json.nombre }}* ha sido cancelada con éxito.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "b127f219-93d9-4a5a-a6ba-5e05a82cec77",
+      "name": "Confirmar Cancelacion",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        560
+      ],
+      "webhookId": "33414b91-f699-422c-9089-57791720b15f",
+      "credentials": {
+        "telegramApi": {
+          "id": "BvTzpNP8NRHApWK0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-lncZIebae1Wc12FUZ_cn2Rm5mmJhqtjkHMWkvMHXCM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{ $('Get Session').item.json.telegram_user }}",
+            "pantalla_actual": "menu",
+            "paso_actual": "",
+            "datos_parciales": ""
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "45c8d49a-5902-41ee-9d99-5aa013699f04",
+      "name": "Reset Session Confirmado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1200,
+        560
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "V78EnocpwuJvzGIK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const session = $input.item.json;\nconst trigger = $('Execute Workflow Trigger').item.json;\nreturn [{ json: { ...session, text: trigger.text, is_callback: trigger.is_callback } }];"
+      },
+      "id": "e5f6a7b8-c9d0-4e1f-9a2b-3c4d5e6f7a8b",
+      "name": "Merge Trigger Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Session": {
+      "main": [
+        [
+          {
+            "node": "Merge Trigger Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Paso Actual": {
+      "main": [
+        [
+          {
+            "node": "Obtener Reservas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Es Volver Menu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Reservas": {
+      "main": [
+        [
+          {
+            "node": "Preparar Teclado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Teclado": {
+      "main": [
+        [
+          {
+            "node": "Tiene Reservas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiene Reservas?": {
+      "main": [
+        [
+          {
+            "node": "Update Session Esperando Seleccion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Msg No Reservas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Session Esperando Seleccion": {
+      "main": [
+        [
+          {
+            "node": "Send Msg Seleccion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Msg No Reservas": {
+      "main": [
+        [
+          {
+            "node": "Reset Session No Reservas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es Volver Menu?": {
+      "main": [
+        [
+          {
+            "node": "Send Msg Cancelar Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Reservation ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Msg Cancelar Volver": {
+      "main": [
+        [
+          {
+            "node": "Reset Session Volver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Reservation ID": {
+      "main": [
+        [
+          {
+            "node": "Leer Disponibilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Disponibilidad": {
+      "main": [
+        [
+          {
+            "node": "Buscar Slot Tutor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Slot Tutor": {
+      "main": [
+        [
+          {
+            "node": "Obtener Nombre Tutor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Nombre Tutor": {
+      "main": [
+        [
+          {
+            "node": "Liberar Tutor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liberar Tutor": {
+      "main": [
+        [
+          {
+            "node": "Cancelar Reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar Reserva": {
+      "main": [
+        [
+          {
+            "node": "Confirmar Cancelacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar Cancelacion": {
+      "main": [
+        [
+          {
+            "node": "Reset Session Confirmado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Trigger Data": {
+      "main": [
+        [
+          {
+            "node": "Switch Paso Actual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3994863d-f74c-4446-b7a0-889983891cd7",
+  "meta": {
+    "instanceId": "692085a690649de0acd05840264f78f20678c798b13fc9763f23923a477ce7a7"
+  },
+  "nodeGroups": [],
+  "id": "8nSofZ4ZJ8N2wigl",
+  "tags": []
+}
